@@ -7,6 +7,33 @@ const path = require('path');
 const app = express();
 app.use(cors());
 
+const FETCH_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+};
+
+const LIBRARY_PATTERNS = {
+  GSAP: /gsap(\.min)?\.js|gsap\./i,
+  ScrollTrigger: /ScrollTrigger/i,
+  Lenis: /lenis/i,
+  Splide: /splide/i,
+  Swiper: /swiper/i,
+  Plyr: /plyr/i,
+  Finsweet: /finsweet|fs-attributes|attributes\.finsweet\.com|wized/i,
+  Lottie: /lottie/i,
+  GoogleAnalytics: /googletagmanager\.com\/gtag|google-analytics\.com|gtag\(/i,
+  WebflowIX2: /data-w-id=|webflow\.js/i
+};
+
+async function fetchTextSafe(url) {
+  try {
+    const res = await fetch(url, { headers: FETCH_HEADERS });
+    if (!res.ok) return '';
+    return await res.text();
+  } catch (_) {
+    return '';
+  }
+}
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
@@ -20,17 +47,16 @@ app.get('/convert', async (req, res) => {
   }
 
   try {
-    const response = await fetch(targetUrl, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
-    });
-
-    if (!response.ok) throw new Error(`Site fetch nathi thai (Status: ${response.status})`);
+    const response = await fetch(targetUrl, { headers: FETCH_HEADERS });
+    if (!response.ok) {
+      throw new Error(`Site fetch nathi thai (Status: ${response.status})`);
+    }
 
     const html = await response.text();
     const $ = cheerio.load(html);
     $('.w-webflow-badge').remove();
 
-    const title = $('title').text() || 'Webflow Site';
+    const title = $('title').text().trim() || 'Webflow Site';
     const stylesheets = [];
     $('head link[rel="stylesheet"]').each((_, el) => {
       const href = $(el).attr('href');
@@ -98,6 +124,112 @@ app.get('/convert', async (req, res) => {
     await archive.finalize();
   } catch (err) {
     if (!res.headersSent) res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/inspect', async (req, res) => {
+  const targetUrl = req.query.url;
+  const sectionsParam = (req.query.sections || 'libs,animations,style')
+    .split(',')
+    .map(s => s.trim().toLowerCase());
+
+  if (!targetUrl) {
+    return res.status(400).json({ error: 'URL missing che' });
+  }
+
+  const wantLibs = sectionsParam.includes('libs');
+  const wantAnimations = sectionsParam.includes('animations');
+  const wantStyle = sectionsParam.includes('style');
+
+  try {
+    const baseUrl = new URL(targetUrl);
+    const html = await fetchTextSafe(targetUrl);
+    if (!html) {
+      return res.status(500).json({ error: 'Site fetch nathi thai' });
+    }
+
+    const $ = cheerio.load(html);
+    const scriptUrls = [];
+    const inlineScripts = [];
+    const styleUrls = [];
+    const inlineStyles = [];
+
+    if (wantLibs || wantAnimations) {
+      $('script').each((_, el) => {
+        const src = $(el).attr('src');
+        const content = $(el).html() || '';
+        if (src) scriptUrls.push(new URL(src, baseUrl).href);
+        if (content.trim()) inlineScripts.push(content.trim());
+      });
+    }
+
+    if (wantLibs || wantAnimations || wantStyle) {
+      $('link[rel="stylesheet"]').each((_, el) => {
+        const href = $(el).attr('href');
+        if (href) styleUrls.push(new URL(href, baseUrl).href);
+      });
+      $('style').each((_, el) => {
+        const content = $(el).html() || '';
+        if (content.trim()) inlineStyles.push(content.trim());
+      });
+    }
+
+    const externalScripts = (wantLibs || wantAnimations)
+      ? await Promise.all(scriptUrls.slice(0, 12).map(u => fetchTextSafe(u)))
+      : [];
+    const externalStyles = (wantLibs || wantAnimations || wantStyle)
+      ? await Promise.all(styleUrls.slice(0, 10).map(u => fetchTextSafe(u)))
+      : [];
+
+    const combinedJs = [html, ...inlineScripts, ...externalScripts].join('\n');
+    const combinedCss = [...inlineStyles, ...externalStyles].join('\n');
+
+    const payload = { url: targetUrl };
+
+    if (wantLibs) {
+      payload.libraries = Object.entries(LIBRARY_PATTERNS)
+        .filter(([, regex]) => regex.test(combinedJs) || regex.test(combinedCss))
+        .map(([name]) => name);
+    }
+
+    if (wantAnimations) {
+      payload.animations = {
+        inlineAnimationScripts: inlineScripts.filter(code =>
+          /gsap|scrolltrigger|lenis|swiper|splide|animate\(|keyframes|intersectionobserver/i.test(code)
+        ),
+        cssKeyframes: (combinedCss.match(/@keyframes[\s\S]*?\}\s*\}/gi) || []).slice(0, 20),
+        hasWebflowIx2: /data-w-id=/.test(html)
+      };
+    }
+
+    if (wantStyle) {
+      payload.styleGuide = {
+        colors: Array.from(
+          new Set([
+            ...(combinedCss.match(/#[0-9a-fA-F]{3,8}\b/g) || []),
+            ...(combinedCss.match(/rgba?\([^)]+\)/gi) || [])
+          ])
+        ).slice(0, 40),
+        fontFamilies: Array.from(
+          new Set(
+            (combinedCss.match(/font-family\s*:\s*[^;}\n]+/gi) || []).map(x =>
+              x.replace(/font-family\s*:\s*/i, '').trim()
+            )
+          )
+        ),
+        fontSizes: Array.from(
+          new Set(
+            (combinedCss.match(/font-size\s*:\s*[^;}\n]+/gi) || []).map(x =>
+              x.replace(/font-size\s*:\s*/i, '').trim()
+            )
+          )
+        )
+      };
+    }
+
+    res.json(payload);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 

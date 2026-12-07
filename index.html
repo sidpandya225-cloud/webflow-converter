@@ -8,182 +8,283 @@
     * {
       box-sizing: border-box;
     }
+
     body {
       margin: 0;
-      padding: 32px 16px;
-      background: #0d0f14;
-      color: #f3f4f6;
+      padding: 40px 18px;
+      background:
+        radial-gradient(circle at top, rgba(99, 102, 241, 0.14), transparent 48%),
+        #090b10;
+      color: #f4f6fb;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
     }
+
     .container {
-      max-width: 880px;
+      max-width: 960px;
       margin: 0 auto;
     }
+
     .header {
-      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
+
     .header h1 {
       margin: 0 0 6px;
-      font-size: 24px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
+
     .header p {
       margin: 0;
       font-size: 14px;
-      color: #9ca3af;
+      color: #9aa4b8;
     }
+
     .tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 12px;
+      background: #10141d;
+      border: 1px solid #1e2536;
+      margin-bottom: 20px;
     }
+
     .tab-btn {
-      padding: 10px 18px;
-      border-radius: 10px;
-      border: 1px solid #262c3a;
-      background: #151922;
-      color: #cbd5e1;
-      font-size: 14px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #9aa4b8;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
     }
+
+    .tab-btn:hover {
+      color: #f4f6fb;
+    }
+
     .tab-btn.active {
-      background: #4f46e5;
-      border-color: #4f46e5;
+      background: #6366f1;
       color: #ffffff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
     }
+
     .panel {
       display: none;
-      background: #12151e;
-      border: 1px solid #232938;
-      border-radius: 14px;
-      padding: 22px;
+      background: #0f131c;
+      border: 1px solid #1f2637;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
     }
+
     .panel.active {
       display: block;
     }
+
     .row {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
+
     input[type="url"],
     select {
-      padding: 11px 14px;
+      height: 44px;
+      padding: 0 14px;
       border-radius: 10px;
-      border: 1px solid #2b3244;
-      background: #181d29;
-      color: #ffffff;
+      border: 1px solid #283146;
+      background: #151a26;
+      color: #f4f6fb;
       font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
+
+    input[type="url"]:focus,
+    select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
     input[type="url"] {
       flex: 1;
-      min-width: 240px;
+      min-width: 260px;
     }
+
     select {
-      min-width: 150px;
+      min-width: 165px;
+      cursor: pointer;
     }
+
     .primary-btn {
-      padding: 11px 20px;
+      height: 44px;
+      padding: 0 22px;
       border-radius: 10px;
       border: none;
-      background: #4f46e5;
+      background: #6366f1;
       color: #ffffff;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
     }
+
     .primary-btn:hover {
-      background: #4338ca;
+      background: #4f46e5;
     }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
     .options {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
+
     .chip {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 7px 14px;
       border-radius: 999px;
-      background: #181d29;
-      border: 1px solid #2b3244;
+      background: #151a26;
+      border: 1px solid #262f44;
       font-size: 13px;
+      color: #d4dceb;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .chip:hover {
+      border-color: #6366f1;
+      background: #192030;
+    }
+
+    .chip input[type="checkbox"] {
+      accent-color: #6366f1;
       cursor: pointer;
     }
+
     .status {
       font-size: 13px;
-      color: #9ca3af;
-      margin-bottom: 14px;
-      min-height: 18px;
+      color: #9aa4b8;
+      margin-bottom: 16px;
+      min-height: 20px;
     }
+
     .results {
       display: grid;
-      gap: 14px;
+      gap: 16px;
     }
+
     .card {
-      background: #171b26;
-      border: 1px solid #252b3b;
-      border-radius: 12px;
-      padding: 16px;
+      background: #141925;
+      border: 1px solid #222a3c;
+      border-radius: 14px;
+      padding: 18px;
     }
+
     .card h3 {
-      margin: 0 0 12px;
+      margin: 0 0 14px;
       font-size: 15px;
-      color: #e5e7eb;
+      font-weight: 600;
+      color: #f4f6fb;
     }
+
     .badges {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
+
     .badge {
-      padding: 6px 10px;
+      padding: 6px 12px;
       border-radius: 8px;
-      background: #23293b;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.32);
       color: #c7d2fe;
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
     }
+
     .swatches {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
+
     .swatch {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: #11141c;
-      border: 1px solid #282f40;
-      font-size: 12px;
+      gap: 9px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #0e121b;
+      border: 1px solid #232b3e;
+      font-size: 12.5px;
+      color: #e2e8f0;
     }
+
     .dot {
       width: 16px;
       height: 16px;
-      border-radius: 4px;
+      border-radius: 5px;
       border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
     }
+
     pre {
-      margin: 8px 0 0;
-      padding: 12px;
-      border-radius: 8px;
-      background: #0c0e13;
-      border: 1px solid #202533;
+      margin: 10px 0 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0a0d13;
+      border: 1px solid #1d2433;
       overflow-x: auto;
-      font-size: 12px;
-      color: #d1d5db;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 24px 12px;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .primary-btn,
+      select,
+      input[type="url"] {
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>Webflow Converter &amp; Inspector</h1>
-      <p>Convert Webflow URLs to starter code or inspect libraries, animations, and style tokens.</p>
+      <div>
+        <h1>Webflow Converter &amp; Inspector</h1>
+        <p>Convert Webflow URLs to starter code or inspect libraries, animations, and style tokens.</p>
+      </div>
     </div>
 
     <div class="tabs">
